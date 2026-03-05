@@ -54,7 +54,7 @@ func (s *Server) Stop() {
 }
 
 func (s *Server) handleConnection(conn net.Conn) {
-	ratelimiter := ratelimit.NewRateLimiter(500, time.Millisecond)
+	ratelimiter := ratelimit.NewRateLimiter(100, time.Second)
 
 	buf := make([]byte, 1024)
 	n, err := conn.Read(buf)

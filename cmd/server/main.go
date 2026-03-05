@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"net/http"
+	_ "net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
@@ -10,6 +12,10 @@ import (
 )
 
 func main() {
+
+	go func() {
+		http.ListenAndServe(":6060", nil)
+	}()
 	srv, err := server.NewServer(":8080")
 	if err != nil {
 		panic(err)

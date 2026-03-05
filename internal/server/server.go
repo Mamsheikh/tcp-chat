@@ -4,8 +4,10 @@ import (
 	"context"
 	"net"
 	"sync"
+	"time"
 
 	"github.com/Mamsheikh/tcp-chat/internal/protocol"
+	"github.com/Mamsheikh/tcp-chat/internal/ratelimit"
 )
 
 type Server struct {
@@ -52,6 +54,8 @@ func (s *Server) Stop() {
 }
 
 func (s *Server) handleConnection(conn net.Conn) {
+	ratelimiter := ratelimit.NewRateLimiter(500, time.Millisecond)
+
 	buf := make([]byte, 1024)
 	n, err := conn.Read(buf)
 	if err != nil {
@@ -71,7 +75,17 @@ func (s *Server) handleConnection(conn net.Conn) {
 		for msg := range client.readPump() {
 			switch msg.Type {
 			case protocol.TypeMsg:
-				r.Broadcast(msg.Encode(), client)
+				if ratelimiter.Allow() {
+
+					r.Broadcast(msg.Encode(), client)
+				} else {
+					rateLimitMsg := protocol.Message{
+						Type:    protocol.TypeMsg,
+						Room:    decoded.Room,
+						Payload: "429 - Too Many Requests",
+					}
+					client.send <- rateLimitMsg.Encode()
+				}
 			case protocol.TypeLeave:
 				r.Remove(client)
 				client.Close()

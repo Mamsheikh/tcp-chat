@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"sync"
+	"time"
 
 	"github.com/Mamsheikh/tcp-chat/internal/protocol"
 )
@@ -45,6 +46,7 @@ func main() {
 			}
 
 			conn.Write(leaveMsg.Encode())
+			time.Sleep(100 * time.Millisecond)
 		}(i)
 	}
 
